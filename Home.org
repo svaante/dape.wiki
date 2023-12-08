@@ -1,0 +1,8 @@
+You will find documentation and adapter installation details in the README.org. 
+
+On this page you will find useful dape configurations.
+Feel free to add useful configurations!
+
+* Python - debugpy
+
+* Go - dlv
