@@ -4,6 +4,35 @@ On this page you will find useful dape configurations.
 Feel free to add useful configurations!
 
 * Python - debugpy
+** Remote attach
+
+Make sure that remote application imports and starts ~debugpy~.
+
+#+begin_src python
+import debugpy
+# Port does not matter just needs to match port in config
+# dape debugpy-remote-attach
+debugpy.listen(("0.0.0.0", 5678)) 
+#+end_src
+
+#+begin_src emacs-lisp
+(add-to-list 'dape-configs
+ `(debugpy-remote-attach
+   modes (python-mode python-ts-mode)
+   host (lambda () (read-string "Host: " "localhost"))
+   port (lambda () (read-number "Port: "))
+   :request "attach"
+   :type "python"
+   :pathMappings [(:localRoot (lambda ()
+                                (read-directory-name "Local source directory: "
+                                                     (funcall dape-cwd-fn)))
+                   :remoteRoot (lambda ()
+                                 (read-string "Remote source directory: ")))]
+   :justMyCode nil
+   :showReturnValue t))
+#+end_src
+
+Thanks to @Gavinok for contributing.
 
 * Go - dlv
 ** Unit test at point
