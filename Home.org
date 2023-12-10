@@ -6,7 +6,7 @@ Feel free to add useful configurations!
 * Python - debugpy
 
 * Go - dlv
-** Go unit test at point
+** Unit test at point
 #+begin_src emacs-lisp
   (add-to-list 'dape-configs
                `(delve-unit-test
