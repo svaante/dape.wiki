@@ -85,12 +85,6 @@ Add the following configuration to your =init.el=:
                command-cwd dape-command-cwd
                command ,(file-name-concat dape-adapter-dir
                                           "codelldb"
-                                          "extension"(add-to-list 'dape-configs
-             `(ios
-               modes (swift-mode)
-               command-cwd dape-command-cwd
-               command ,(file-name-concat dape-adapter-dir
-                                          "codelldb"
                                           "extension"
                                           "adapter"
                                           "codelldb")
