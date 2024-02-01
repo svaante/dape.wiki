@@ -134,7 +134,6 @@ Compile program, see [[https://developer.apple.com/library/archive/technotes/tn2
 
 The following configuration can be used to run an entire file of [[Https://jestjs.io/\\][jest]] tests (works as of =dape= 0.5.0).
 
-Note
 #+begin_src elisp
   (defun dape-jest/find-file-buffer-default ()
     "Read filename at project root, defaulting to current buffer. Return vector of jest args to run said file"
