@@ -161,29 +161,29 @@ The following configuration can be used to run an entire file of [[Https://jestj
 
 
   (add-to-list 'dape-configs
-               `((jest
-                  modes (js-mode js-ts-mode typescript-mode)
-                  ensure dape-jest/ensure
-                  command "node"
-                  command-cwd dape-command-cwd
-                  command-args (,(expand-file-name
-                                  (file-name-concat dape-adapter-dir
-                                                    "js-debug"
-                                                    "src"
-                                                    "dapDebugServer.js"))
-                                :autoport)
-                  port :autoport
-                  fn dape-config-autoport
-                  :type "pwa-node"
-                  :cwd dape-cwd
-                  :env (:VAR1 "some value" :VAR2 "another value")
-                  :program "node_modules/.bin/jest"
-                  :args dape-jest/find-file-buffer-default
-                  :outputCapture "console"
-                  :sourceMapRenames t
-                  :pauseForSourceMap nil
-                  :autoAttachChildProcesses t
-                  :console "internalConsole"
-                  :outputCapture "std"
-                  :killBehavior "forceful")))
+               `(jest
+                 modes (js-mode js-ts-mode typescript-mode)
+                 ensure dape-jest/ensure
+                 command "node"
+                 command-cwd dape-command-cwd
+                 command-args (,(expand-file-name
+                                 (file-name-concat dape-adapter-dir
+                                                   "js-debug"
+                                                   "src"
+                                                   "dapDebugServer.js"))
+                               :autoport)
+                 port :autoport
+                 fn dape-config-autoport
+                 :type "pwa-node"
+                 :cwd dape-cwd
+                 :env (:VAR1 "some value" :VAR2 "another value")
+                 :program "node_modules/.bin/jest"
+                 :args dape-jest/find-file-buffer-default
+                 :outputCapture "console"
+                 :sourceMapRenames t
+                 :pauseForSourceMap nil
+                 :autoAttachChildProcesses t
+                 :console "internalConsole"
+                 :outputCapture "std"
+                 :killBehavior "forceful"))
 #+end_src
