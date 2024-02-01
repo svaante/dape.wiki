@@ -142,6 +142,7 @@ Note
       (if file
           `["--runInBand" "--no-coverage" ,file]
         (user-error "No file found"))))
+  (put 'dape-jest/find-file-buffer-default 'dape--minibuffer-hint t)
 
   (defun dape-jest/ensure (config)
     "Ensure node is available, jest is installed, that the dapDebugServer is installed"
