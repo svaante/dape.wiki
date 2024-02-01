@@ -1,10 +1,13 @@
-You will find documentation and adapter installation details in the README.org. 
+You will find documentation and adapter installation details in the README.org.
+
+* Debug Configurations
 
 On this page you will find useful dape configurations.
+
 Feel free to add useful configurations!
 
-* Python - debugpy
-** Remote attach
+** Python - debugpy
+*** Remote attach
 
 Make sure that remote application imports and starts ~debugpy~.
 
@@ -12,7 +15,7 @@ Make sure that remote application imports and starts ~debugpy~.
 import debugpy
 # Port does not matter just needs to match port in config
 # dape debugpy-remote-attach
-debugpy.listen(("0.0.0.0", 5678)) 
+debugpy.listen(("0.0.0.0", 5678))
 #+end_src
 
 #+begin_src emacs-lisp
@@ -34,8 +37,8 @@ debugpy.listen(("0.0.0.0", 5678))
 
 Thanks to @Gavinok for contributing.
 
-* Go - dlv
-** Unit test at point
+** Go - dlv
+*** Unit test at point
 #+begin_src emacs-lisp
   (add-to-list 'dape-configs
                `(delve-unit-test
@@ -73,8 +76,9 @@ func TestDemo(t *testing.T) {
 
 Thanks to @jixiuf for contributing.
 
-* Swift IOS 
-** Setup
+** Swift IOS
+*** Setup
+
 Follow the steps in the =README.org= on how to install codelldb in section "C, C++ and Rust - codelldb"
 
 Add the following configuration to your =init.el=:
@@ -117,10 +121,69 @@ Add the following configuration to your =init.el=:
                :request "attach"
                :cwd "."))
 #+end_src
-** Debug
+*** Debug
 Start simulator:
 #+begin_src sh
 open -n "Simulator"
 #+end_src
 Compile program, see [[https://developer.apple.com/library/archive/technotes/tn2339/_index.html][xcodebuild]] (could use compile flag in =dape=)
 
+** NodeJS ([[https://github.com/microsoft/vscode-js-debug/][vscode-js-debug]])
+
+*** Debug Jest unit test
+
+The following configuration can be used to run an entire file of [[Https://jestjs.io/\\][jest]] tests (works as of =dape= 0.5.0).
+
+Note
+#+begin_src elisp
+  (defun dape-jest/find-file-buffer-default ()
+    "Read filename at project root, defaulting to current buffer. Return vector of jest args to run said file"
+    (let ((file (dape-buffer-default)))
+      (if file
+          `["--runInBand" "--no-coverage" ,file]
+        (user-error "No file found"))))
+
+  (defun dape-jest/ensure (config)
+    "Ensure node is available, jest is installed, that the dapDebugServer is installed"
+
+    (dape-ensure-command config)
+    (let ((cwd (dape-cwd))
+          (js-debug-file (file-name-concat
+                          (dape--config-eval-value (plist-get config 'command-cwd))
+                          (dape--config-eval-value (car (plist-get config 'command-args)))))
+          (node-jest-file (file-name-concat
+                           (dape--config-eval-value (plist-get config :cwd))
+                           (dape--config-eval-value (plist-get config :program)))))
+      (unless (file-exists-p js-debug-file)
+        (user-error "Debug server file %S does not exist" js-debug-file))
+      (unless (file-exists-p node-jest-file)
+        (user-error "Jest executable not found at %S" node-jest-file))))
+
+
+  (add-to-list 'dape-configs
+               `((jest
+                  modes (js-mode js-ts-mode typescript-mode)
+                  ensure dape-jest/ensure
+                  command "node"
+                  command-cwd dape-command-cwd
+                  command-args (,(expand-file-name
+                                  (file-name-concat dape-adapter-dir
+                                                    "js-debug"
+                                                    "src"
+                                                    "dapDebugServer.js"))
+                                :autoport)
+                  port :autoport
+                  fn dape-config-autoport
+                  :type "pwa-node"
+                  :cwd dape-cwd
+                  :env (:VAR1 "some value" :VAR2 "another value")
+                  :program "node_modules/.bin/jest"
+                  :args dape-jest/find-file-buffer-default
+                  :outputCapture "console"
+                  :sourceMapRenames t
+                  :pauseForSourceMap nil
+                  :autoAttachChildProcesses t
+                  :console "internalConsole"
+                  :outputCapture "std"
+                  :killBehavior "forceful")))
+#+end_src
