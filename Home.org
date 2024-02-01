@@ -148,12 +148,12 @@ The following configuration can be used to run an entire file of [[Https://jestj
 
     (dape-ensure-command config)
     (let ((cwd (dape-cwd))
-          (js-debug-file (file-name-concat
-                          (dape--config-eval-value (plist-get config 'command-cwd))
-                          (dape--config-eval-value (car (plist-get config 'command-args)))))
-          (node-jest-file (file-name-concat
-                           (dape--config-eval-value (plist-get config :cwd))
-                           (dape--config-eval-value (plist-get config :program)))))
+          (js-debug-file (expand-file-name
+                          (dape--config-eval-value (car (plist-get config 'command-args)))
+                          (dape--config-eval-value (plist-get config 'command-cwd))))
+          (node-jest-file (expand-file-name
+                          (dape--config-eval-value (plist-get config :program))
+                          (dape--config-eval-value (plist-get config :cwd)))))
       (unless (file-exists-p js-debug-file)
         (user-error "Debug server file %S does not exist" js-debug-file))
       (unless (file-exists-p node-jest-file)
