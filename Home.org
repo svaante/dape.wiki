@@ -132,6 +132,8 @@ Compile program, see [[https://developer.apple.com/library/archive/technotes/tn2
 
 *** Debug Jest unit test
 
+(contributed by @timcharper)
+
 The following configuration can be used to run an entire file of [[Https://jestjs.io/\\][jest]] tests (works as of =dape= 0.5.0).
 
 #+begin_src elisp
