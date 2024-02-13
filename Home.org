@@ -72,6 +72,18 @@ In the =spec_helper.rb=, require the =debug= gem:
 require "debug/open_nonstop"
 #+end_src
 
+You can then trigger the rspec tests with a custom dape-config entry:
+
+#+begin_src emacs-lisp
+(add-to-list 'dape-configs
+             `(rdbg-attach-rspec
+               prefix-local "~/code/app/"
+               prefix-remote "/usr/app/"
+               port 5680
+               :request "attach"
+               :localfs t))
+#+end_src
+
 ** Python - debugpy
 *** Remote attach
 
