@@ -8,6 +8,9 @@ Feel free to add useful configurations!
 
 ** Ruby - rdbg
 *** Remote attach via docker-compose
+
+*NB:* Once you have the configuration implemented as defined below, you can trigger dape from within the container within the context of a TRAMP connection. Use =C-x C-f /docker:<container_name>:/path/to/project= to enter the container, then run =M-x dape=.
+
 **** Rails Server (with Puma)
 
 Ensure your target ruby service is setup like so in your =docker-compose.yml=:
