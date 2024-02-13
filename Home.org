@@ -6,6 +6,69 @@ On this page you will find useful dape configurations.
 
 Feel free to add useful configurations!
 
+** Ruby - rdbg
+*** Remote attach via docker-compose
+**** Rails Server (with Puma)
+
+Ensure your target ruby service is setup like so in your =docker-compose.yml=:
+
+#+begin_src yaml
+  rails-app:
+   image: rails-app:latest
+   command: rdbg --port 5678 -c -- rails server -b 0.0.0.0
+   environment:
+     - RUBY_DEBUG_OPEN=true
+     - RUBY_DEBUG_HOST=0.0.0.0
+     # Allows rails to initialise, only stopping when a breakpoint is hit
+     - RUBY_DEBUG_NONSTOP=true
+     # Needed to stop puma making workers which all attempt to open rdbg 
+     # on the same port
+     - WEB_CONCURRENCY=0 
+   ports:
+     - "5678:5678" # For remote debugging RAILS with debug.rb
+#+end_src
+
+Use the following dape-config to attach to the process:
+
+#+begin_src emacs-lisp
+(add-to-list 'dape-configs
+             `(rdbg-attach-local-source
+               prefix-local "~/code/ruby-app/"
+               prefix-remote "/usr/app/"
+               port 5678
+               :request "attach"
+               :localfs t))
+#+end_src
+
+**** RSpec (with rspec-mode)
+
+In order to setup =rspec-mode= correctly, it is necessary to run rdbg on a different port to the rails server instance. By using a custom wrapper function, we can add in the necessary environment variables, and spin up a fresh instance for the Rspec run:
+
+#+begin_src emacs-lisp
+(defun jjh/rspec--compose-default-wrapper (_compose compose-service command)
+  "Function for wrapping a command for execution inside a compose
+environment. By adding the port manually here, we keep it out of the
+rails service - keeping it free for just rspec. We also name it so
+it's easy to find."
+  (format "docker-compose -f %s run -it --rm --name ruby-app-rspec -e 'RUBY_DEBUG_PORT=5680' -p 5680:5680 %s sh -c \"%s\""
+          rspec-docker-file-name compose-service command))
+
+(setq rspec-docker-wrapper-fn #'jjh/rspec--compose-default-wrapper)
+#+end_src
+
+It's important to set the debug gem to =require: false= so we can control when the port is opened. Update the Gemfile:
+
+#+begin_src ruby
+gem "debug", require: false
+#+end_src
+
+In the =spec_helper.rb=, require the =debug= gem:
+
+#+begin_src ruby
+# For debugging
+require "debug/open_nonstop"
+#+end_src
+
 ** Python - debugpy
 *** Remote attach
 
