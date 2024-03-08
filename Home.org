@@ -266,3 +266,6 @@ The following configuration can be used to run an entire file of [[Https://jestj
                  :outputCapture "std"
                  :killBehavior "forceful"))
 #+end_src
+
+** Embedded jlink debugging with cortex-debug
+[[https://github.com/svaante/dape-cortex-debug]]
