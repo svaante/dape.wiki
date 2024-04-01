@@ -3,22 +3,46 @@ You will find documentation and adapter installation details in the README.org.
 
 #+begin_src emacs-lisp
 (defun dape-dwim()
-  "Call `dape' with default config if dape session not exists,
-call `dape-quit' if dape session exists"
+  "If a DAP (Debug Adapter Protocol) session is active, terminate the session.
+If there's no active DAP session, start a new session with default configuration.
+When prefix argument is given, invoke `dape' interactively instead.
+
+This function uses `dape' related functions to manage debug sessions for Emacs.
+It also handles session configuration by looking up the appropriate settings
+based on the current context and previous history."
   (interactive)
   (require 'dape)
-  (if (or (dape--live-connection 'parent t)
-          (get-buffer-window "*dape-repl*" t))
+  (if (dape--live-connection 'parent t)
       (progn
         (call-interactively #'dape-quit)
         (message "dape quit now!"))
     (if current-prefix-arg
         (call-interactively #'dape)
-      (let ((cfg (cl-loop for (key . config) in dape-configs
-                          when (and (dape--config-mode-p config)
-                                    (dape--config-ensure config))
-                          collect (dape--config-eval key config))))
-        (when cfg (dape (car cfg)))))))
+      (let* ((cfg (car (cl-loop for (key . config) in dape-configs
+                                when (and (dape--config-mode-p config)
+                                          (dape--config-ensure config))
+                                collect (dape--config-eval key config))))
+             (suggested-configs
+              (cl-loop for (key . config) in dape-configs
+                       when (and (dape--config-mode-p config)
+                                 (dape--config-ensure config))
+                       collect (dape--config-to-string key nil)))
+             (hist (seq-find (lambda (str)
+                               (ignore-errors
+                                 (member (thread-first (dape--config-from-string str)
+                                                       (car)
+                                                       (dape--config-to-string nil))
+                                         suggested-configs)))
+                             dape-history)))
+        (when hist
+          (setq hist (nth 1 (dape--config-from-string hist t)))
+          (when (and
+                 (equal (plist-get  hist 'command-cwd) (plist-get  cfg 'command-cwd))
+                 (equal (plist-get  hist 'command) (plist-get  cfg 'command))
+                 (equal (plist-get  hist 'program) (plist-get  cfg 'program)))
+            (setq cfg hist)))
+        (when cfg (dape cfg)))
+      )))
 
 
 #+end_src
