@@ -1,4 +1,22 @@
 You will find documentation and adapter installation details in the README.org.
+* dape-eval-in-repl
+#+begin_src emacs-lisp
+(defun dape-eval-in-repl()
+  (interactive)
+  (let (e )
+    (if (region-active-p)
+        (setq e (buffer-substring (region-beginning)
+                                  (region-end)))
+      (setq e (thing-at-point 'symbol)))
+    (when current-prefix-arg
+      (setq e (read-string "Evaluate: " e)))
+    (dape-repl)
+    (with-current-buffer (get-buffer "*dape-repl*")
+      (goto-char (point-max))
+      (insert e)
+      (comint-send-input))))
+
+#+end_src
 * dape-dwim
 
 #+begin_src emacs-lisp
