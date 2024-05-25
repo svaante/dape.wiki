@@ -20,6 +20,12 @@ You will find documentation and adapter installation details in the README.org.
 * dape-dwim
 
 #+begin_src emacs-lisp
+(defun compare-vectors-prefix (vec1 vec2)
+  (let ((min-length (min (length vec1) (length vec2))))
+    (cl-loop for i below min-length
+             always (equal (aref vec1 i) (aref vec2 i)))))
+
+;;;###autoload
 (defun dape-dwim()
   "If a DAP (Debug Adapter Protocol) session is active, terminate the session.
 If there's no active DAP session, start a new session with default configuration.
@@ -57,10 +63,16 @@ based on the current context and previous history."
           (when (and
                  (equal (plist-get  hist 'command-cwd) (plist-get  cfg 'command-cwd))
                  (equal (plist-get  hist 'command) (plist-get  cfg 'command))
-                 (equal (plist-get  hist 'program) (plist-get  cfg 'program)))
-            (setq cfg hist)))
+                 (compare-vectors-prefix (plist-get  hist ':args) (plist-get  cfg ':args))
+                 (equal (plist-get  hist ':program) (plist-get  cfg ':program)))
+            (setq cfg hist))
+          )
+        (when (plist-get  cfg 'command-cwd)
+          (call-process "find" nil nil nil (plist-get  cfg 'command-cwd)
+                        "-maxdepth" "1" "-type" "f" "-name" "__debug_bin*" "-exec" "rm" "{}" ";"))
         (when cfg (dape cfg)))
-      )))
+      (message "spc-dd: toggle breakpoint spc-dk:clear breakpints M-h:info H-r:run-or-stop"))))
+
 
 
 #+end_src
