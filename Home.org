@@ -213,9 +213,7 @@ Thanks to @Gavinok for contributing.
                :cwd (lambda()(if (string-suffix-p "_test.go"   (buffer-name))
                                      default-directory
                                    (dape-cwd)))
-               :program (lambda()(if (string-suffix-p "_test.go"   (buffer-name))
-                                     "."
-                                   (funcall dape-cwd-fn)))
+               :program "."
                :args (lambda()
                        (require 'which-func)
                        (if (string-suffix-p "_test.go"   (buffer-name))
@@ -224,6 +222,7 @@ Thanks to @Gavinok for contributing.
                              (if test-name `["-test.run" ,test-regexp]
                                (error "No test selected")))
                          []))))
+
 #+end_src
 
 The point can be anywhere in function TestDemo, then call ~dape~ and "Run adapter: ~delve-unit-test~" it will execute ~go test -test.run TestDemo~.
