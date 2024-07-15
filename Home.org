@@ -203,26 +203,22 @@ Thanks to @Gavinok for contributing.
                fn (dape-config-autoport dape-config-tramp)
                command "dlv"
                command-args ("dap" "--listen" "127.0.0.1::autoport")
-               command-cwd (lambda()(if (string-suffix-p "_test.go"   (buffer-name))
-                                     default-directory
-                                   (dape-cwd)))
+               command-cwd (lambda()(if (string-suffix-p "_test.go" (buffer-name))
+                                     default-directory (dape-cwd)))
                port :autoport
                :type "debug"
                :request "launch"
-               :mode (lambda() (if (string-suffix-p "_test.go"   (buffer-name)) "test" "debug"))
-               :cwd (lambda()(if (string-suffix-p "_test.go"   (buffer-name))
-                                     default-directory
-                                   (dape-cwd)))
+               :mode (lambda() (if (string-suffix-p "_test.go" (buffer-name)) "test" "debug"))
                :program "."
+               :cwd "."
                :args (lambda()
                        (require 'which-func)
-                       (if (string-suffix-p "_test.go"   (buffer-name))
+                       (if (string-suffix-p "_test.go" (buffer-name))
                            (when-let* ((test-name (which-function))
                                        (test-regexp (concat "^" test-name "$")))
                              (if test-name `["-test.run" ,test-regexp]
                                (error "No test selected")))
                          []))))
-
 #+end_src
 
 The point can be anywhere in function TestDemo, then call ~dape~ and "Run adapter: ~delve-unit-test~" it will execute ~go test -test.run TestDemo~.
