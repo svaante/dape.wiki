@@ -36,67 +36,6 @@ _Q_: Disconnect
 
 Thanks to @vibrys for contributing.
 
-* dape-dwim
-
-#+begin_src emacs-lisp
-(defun compare-vectors-prefix (vec1 vec2)
-  (let ((min-length (min (length vec1) (length vec2))))
-    (cl-loop for i below min-length
-             always (equal (aref vec1 i) (aref vec2 i)))))
-
-;;;###autoload
-(defun dape-dwim()
-  "If a DAP (Debug Adapter Protocol) session is active, terminate the session.
-If there's no active DAP session, start a new session with default configuration.
-When prefix argument is given, invoke `dape' interactively instead.
-
-This function uses `dape' related functions to manage debug sessions for Emacs.
-It also handles session configuration by looking up the appropriate settings
-based on the current context and previous history."
-  (interactive)
-  (require 'dape)
-  (if (dape--live-connection 'parent t)
-      (progn
-        (call-interactively #'dape-quit)
-        (message "dape quit now!"))
-    (if current-prefix-arg
-        (call-interactively #'dape)
-      (let* ((cfg (car (cl-loop for (key . config) in dape-configs
-                                when (and (dape--config-mode-p config)
-                                          (dape--config-ensure config))
-                                collect (dape--config-eval key config))))
-             (suggested-configs
-              (cl-loop for (key . config) in dape-configs
-                       when (and (dape--config-mode-p config)
-                                 (dape--config-ensure config))
-                       collect (dape--config-to-string key nil)))
-             (hist (seq-find (lambda (str)
-                               (ignore-errors
-                                 (member (thread-first (dape--config-from-string str)
-                                                       (car)
-                                                       (dape--config-to-string nil))
-                                         suggested-configs)))
-                             dape-history)))
-        (when hist
-          (setq hist (nth 1 (dape--config-from-string hist t)))
-          (when (and
-                 (equal (plist-get  hist 'command-cwd) (plist-get  cfg 'command-cwd))
-                 (equal (plist-get  hist 'command) (plist-get  cfg 'command))
-                 (compare-vectors-prefix (plist-get  hist ':args) (plist-get  cfg ':args))
-                 (equal (plist-get  hist ':program) (plist-get  cfg ':program)))
-            (setq cfg hist))
-          )
-        (when (plist-get  cfg 'command-cwd)
-          (call-process "find" nil nil nil (plist-get  cfg 'command-cwd)
-                        "-maxdepth" "1" "-type" "f" "-name" "__debug_bin*" "-exec" "rm" "{}" ";"))
-        (when cfg (dape cfg)))
-      (message "spc-dd: toggle breakpoint spc-dk:clear breakpints M-h:info H-r:run-or-stop"))))
-
-
-
-#+end_src
-
-
 * Debug Configurations
 
 On this page you will find useful dape configurations.
@@ -365,3 +304,65 @@ The following configuration can be used to run an entire file of [[Https://jestj
 
 ** Embedded jlink debugging with cortex-debug
 [[https://github.com/svaante/dape-cortex-debug]]
+
+
+
+* Misc
+** dape-dwim
+Very specialized function contributed by @jixiuf 
+
+#+begin_src emacs-lisp
+(defun compare-vectors-prefix (vec1 vec2)
+  (let ((min-length (min (length vec1) (length vec2))))
+    (cl-loop for i below min-length
+             always (equal (aref vec1 i) (aref vec2 i)))))
+
+;;;###autoload
+(defun dape-dwim()
+  "If a DAP (Debug Adapter Protocol) session is active, terminate the session.
+If there's no active DAP session, start a new session with default configuration.
+When prefix argument is given, invoke `dape' interactively instead.
+
+This function uses `dape' related functions to manage debug sessions for Emacs.
+It also handles session configuration by looking up the appropriate settings
+based on the current context and previous history."
+  (interactive)
+  (require 'dape)
+  (if (dape--live-connection 'parent t)
+      (progn
+        (call-interactively #'dape-quit)
+        (message "dape quit now!"))
+    (if current-prefix-arg
+        (call-interactively #'dape)
+      (let* ((cfg (car (cl-loop for (key . config) in dape-configs
+                                when (and (dape--config-mode-p config)
+                                          (dape--config-ensure config))
+                                collect (dape--config-eval key config))))
+             (suggested-configs
+              (cl-loop for (key . config) in dape-configs
+                       when (and (dape--config-mode-p config)
+                                 (dape--config-ensure config))
+                       collect (dape--config-to-string key nil)))
+             (hist (seq-find (lambda (str)
+                               (ignore-errors
+                                 (member (thread-first (dape--config-from-string str)
+                                                       (car)
+                                                       (dape--config-to-string nil))
+                                         suggested-configs)))
+                             dape-history)))
+        (when hist
+          (setq hist (nth 1 (dape--config-from-string hist t)))
+          (when (and
+                 (equal (plist-get  hist 'command-cwd) (plist-get  cfg 'command-cwd))
+                 (equal (plist-get  hist 'command) (plist-get  cfg 'command))
+                 (compare-vectors-prefix (plist-get  hist ':args) (plist-get  cfg ':args))
+                 (equal (plist-get  hist ':program) (plist-get  cfg ':program)))
+            (setq cfg hist))
+          )
+        (when (plist-get  cfg 'command-cwd)
+          (call-process "find" nil nil nil (plist-get  cfg 'command-cwd)
+                        "-maxdepth" "1" "-type" "f" "-name" "__debug_bin*" "-exec" "rm" "{}" ";"))
+        (when cfg (dape cfg)))
+      (message "spc-dd: toggle breakpoint spc-dk:clear breakpints M-h:info H-r:run-or-stop"))))
+#+end_src
+
