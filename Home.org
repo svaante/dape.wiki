@@ -1,4 +1,41 @@
 You will find documentation and adapter installation details in the README.org.
+* Ergonomic keybindings
+Dape integrates with =repeat-mode= by default but if =hydra= is your preferred way the following might be useful:
+#+begin_src emacs-lisp
+(defhydra dape-hydra (:color pink :hint nil :foreign-keys run)
+    "
+^Stepping^          ^Breakpoints^               ^Info
+^^^^^^^^-----------------------------------------------------------
+_d_: init           _bb_: Toggle (add/remove)   _si_: Info
+_n_: Next           _bd_: Delete                _sm_: Memory
+_i_: Step in        _bD_: Delete all            _ss_: Select Stack
+_o_: Step out       _bl_: Set log message       _R_: Repl
+_c_: Continue
+_r_: Restart
+_Q_: Disconnect
+"
+    ("d" dape)
+    ("n" dape-next)
+    ("i" dape-step-in)
+    ("o" dape-step-out)
+    ("c" dape-continue)
+    ("r" dape-restart)
+    ("ba" dape-breakpoint-toggle)
+    ("bb" dape-breakpoint-toggle)
+    ("be" dape-breakpoint-expression)
+    ("bd" dape-breakpoint-remove-at-point)
+    ("bD" dape-breakpoint-remove-all)
+    ("bl" dape-breakpoint-log)
+    ("si" dape-info)
+    ("sm" dape-read-memory)
+    ("ss" dape-select-stack)
+    ("R"  dape-repl)
+    ("q" nil "quit" :color blue)
+    ("Q" dape-kill :color red))
+#+end_src
+
+Thanks to @vibrys for contributing.
+
 * dape-eval-in-repl
 #+begin_src emacs-lisp
 (defun dape-eval-in-repl()
