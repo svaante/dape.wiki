@@ -150,7 +150,12 @@ debugpy.listen(("0.0.0.0", 5678))
 #+end_src
 
 Thanks to @Gavinok for contributing.
+*** Pytest
+Debug single test.
 
+=debugpy-module :module "pytest" :args ["test_file_relative_path_to_base_project::test_method_name"]=
+
+Contributed by @Peter-Chou 
 ** Go - dlv
 *** Unit test at point
 #+begin_src emacs-lisp
