@@ -193,7 +193,7 @@ func TestDemo(t *testing.T) {
 #+end_src
 
 Thanks to @jixiuf for contributing.
-** Java
+** Java jdtls
 *** Unit test at point
 need [[https://github.com/yveszoundi/eglot-java][eglot-java]]
 #+begin_src emacs-lisp
