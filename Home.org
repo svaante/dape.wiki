@@ -193,7 +193,40 @@ func TestDemo(t *testing.T) {
 #+end_src
 
 Thanks to @jixiuf for contributing.
-
+** Java
+*** Unit test at point
+need [[https://github.com/yveszoundi/eglot-java][eglot-java]]
+#+begin_src emacs-lisp
+(add-to-list 'dape-configs
+               `(junit
+                 modes (java-mode java-ts-mode)
+                 ensure (lambda (config)
+                          (save-excursion
+                            (unless (eglot-current-server)
+                              (user-error "No eglot instance active in buffer %s" (current-buffer)))
+                            (when (equal ':json-false
+                                         (eglot-execute-command
+                                          (eglot-java--find-server)
+                                          "java.project.isTestFile"
+                                          (vector (eglot--path-to-uri (buffer-file-name)))))
+                              (user-error "Not in a java test file"))
+                            t))
+                 fn (lambda (config)
+                      (let ((file (expand-file-name (plist-get config :program)
+                                                    (project-root (project-current)))))
+                        (with-current-buffer (find-file-noselect file)
+                          (save-excursion (eglot-java-run-test t))
+                          (thread-first
+                            config
+                            (plist-put 'hostname "localhost")
+                            (plist-put 'port (eglot-execute-command (eglot-current-server)
+                                                                    "vscode.java.startDebugSession" nil))
+                            (plist-put :projectName (project-name (project-current)))))))
+                 :program dape-buffer-default
+                 :request "attach"
+                 :hostname "localhost"
+                 :port 8000))
+#+end_src
 ** Swift IOS
 *** Setup
 
