@@ -196,9 +196,9 @@ Thanks to @jixiuf for contributing.
 ** Java jdtls
 dape already support working with [[https://github.com/microsoft/java-debug#usage-with-eclipsejdtls][JDTLS + Java Debug Server]]
 but it doesn't support junit.
-with [[https://github.com/svaante/dape/wiki#dape-dwim][dape-dwim]] it would  auto select the unit test mthod or main to debug
 *** Unit test at point
 need [[https://github.com/yveszoundi/eglot-java?tab=readme-ov-file#debugging-support][eglot-java]]
+with [[https://github.com/svaante/dape/wiki#dape-dwim][dape-dwim]] it would  auto select the unit test mthod or main to debug
 
 #+begin_src emacs-lisp
 (add-to-list 'dape-configs
