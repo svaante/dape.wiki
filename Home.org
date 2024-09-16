@@ -198,6 +198,7 @@ dape already support working with [[https://github.com/microsoft/java-debug#usag
 but it doesn't support junit.
 *** Unit test at point for java
 need [[https://github.com/yveszoundi/eglot-java?tab=readme-ov-file#debugging-support][eglot-java]]
+
 with [[https://github.com/svaante/dape/wiki#dape-dwim][dape-dwim]] it would  auto select the unit test mthod or main to debug
 
 #+begin_src emacs-lisp
