@@ -2,22 +2,23 @@ You will find documentation and adapter installation details in the README.org.
 * Ergonomic keybindings
 Dape integrates with =repeat-mode= by default but if =hydra= is your preferred way the following might be useful:
 #+begin_src emacs-lisp
-(defhydra dape-hydra (:color pink :hint nil :foreign-keys run)
+(defun ccpp/post-init-hydra ()
+  (defhydra dape-hydra (:hint nil)
     "
-^Stepping^          ^Breakpoints^               ^Info
+^Stepping^           ^Breakpoints^               ^Info
 ^^^^^^^^-----------------------------------------------------------
-_d_: init           _bb_: Toggle (add/remove)   _si_: Info
-_n_: Next           _bd_: Delete                _sm_: Memory
-_i_: Step in        _bD_: Delete all            _ss_: Select Stack
-_o_: Step out       _bl_: Set log message       _R_: Repl
-_c_: Continue
+_n_: Next            _bb_: Toggle (add/remove)   _si_: Info
+_i_/_o_: Step in/out   _bd_: Delete                _sm_: Memory
+_<_/_>_: Stack up/down _bD_: Delete all            _ss_: Select Stack
+_c_: Continue        _bl_: Set log message       _R_: Repl
 _r_: Restart
-_Q_: Disconnect
+            _d_: Init   _k_: Kill   _q_: Quit
 "
-    ("d" dape)
     ("n" dape-next)
     ("i" dape-step-in)
     ("o" dape-step-out)
+    ("<" dape-stack-select-down)
+    (">" dape-stack-select-up)
     ("c" dape-continue)
     ("r" dape-restart)
     ("ba" dape-breakpoint-toggle)
@@ -30,8 +31,9 @@ _Q_: Disconnect
     ("sm" dape-read-memory)
     ("ss" dape-select-stack)
     ("R"  dape-repl)
-    ("q" nil "quit" :color blue)
-    ("Q" dape-kill :color red))
+    ("d" dape)
+    ("k" dape-kill :color blue)
+    ("q" dape-quit :color blue)))
 #+end_src
 
 Thanks to @vibrys for contributing.
