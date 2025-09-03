@@ -384,7 +384,14 @@ The following configuration can be used to run an entire file of [[Https://jestj
 ** Embedded jlink debugging with cortex-debug
 [[https://github.com/svaante/dape-cortex-debug]]
 
-
+* Looks
+Shrink fonts in info buffer to be able to fit more debug info per window.
+#+begin_src emacs-lisp
+(add-hook 'dape-info-parent-mode-hook
+          (defun dape--info-compact ()
+            (face-remap-add-relative 'header-line :height 0.8)
+            (face-remap-add-relative 'default :height 0.8)))
+#+end_src
 
 * Misc
 ** dape-dwim
