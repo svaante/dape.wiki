@@ -389,44 +389,53 @@ The following configuration can be used to run an entire file of [[Https://jestj
 (contributed by @johnhamelink)
 
 #+begin_src emacs-lisp
-  (add-to-list 'dape-configs
-               '(probe-rs modes (rust-mode)
-                          command "probe-rs"
-                          command-args ("dap-server" "--port" ":autoport")
-                          host "localhost"
-                          port :autoport
-                          :chip "STM32WB55RG"
-                          :coreConfigs [(:programBinary target-binary-path
-                                         ;; The CPU we wish to attach to
-                                         :coreIndex 0
-                                         ;; Enables the "peripherals" info section
-                                         :svdFile svd-path
-                                         ;; Enables RTT messages
-                                         :rttEnabled t
-                                         ;; You can set multiple channels with different data formats
-                                         ;; see https://probe.rs/docs/tools/debugger/#configuring-rtt-to-transfer-data
-                                         :rttChannelFormats [(:channelNumber 0 :dataFormat "String" :showTimestamps t)])]
-                          :type "probe-rs-debug"
-                          ;; Set to Info or Debug for more verbose event info in the REPL
-                          :consoleLogLevel "Console"
-                          :type "probe-rs-debug"
-                          :request "launch"))
-
+  ;; These methods setup and then intercept RTT data events from
+  ;; probe-rs, providing Log output directly in the REPL.
   (cl-defmethod dape-handle-event (conn (_event (eql probe-rs-rtt-data)) body)
     "When Probe.rs sends RTT messages, insert them into the REPL.
-CONN is the dape-connection.
+CONN is the `dape-connection'.
 BODY is the contents of the event."
-    
     (let ((data (plist-get body :data)))
       (dape--repl-insert (format "%s\n" data))))
 
   (cl-defmethod dape-handle-event (conn (_event (eql probe-rs-rtt-channel-config)) body)
     "When Probe.rs sends channel config info, send a request to let it know the 'terminal window' is open.
-CONN is the dape-connection.
+CONN is the `dape-connection'.
 BODY is the contents of the event."
-    
     (dape-request conn "rttWindowOpened"
-                  '((channelNumber . 0)(windowIsOpen . t)))))
+                  '((channelNumber . 0)(windowIsOpen . t))))
+
+(setq target-binary "embassy-blinky"
+      target-architecture-triple "thumbv7em-none-eabihf"
+      target-chip "STM32WB55RG"
+      target-chip-svd-path
+      (expand-file-name "res/STM32WB55_CM4.svd"
+                        (project-root (project-current)))
+      target-binary-path
+      (expand-file-name
+       (format "target/%s/debug/%s"
+               target-architecture-triple
+               target-binary)
+       (project-root (project-current))))
+
+(add-to-list 'dape-configs
+               '(probe-rs modes (rust-mode)
+                          command "probe-rs"
+                          command-args ("dap-server" "--port" ":autoport")
+                          host "localhost"
+                          port :autoport
+                          :chip target-chip
+                          :coreConfigs [(
+                                         :programBinary target-binary-path
+                                         :coreIndex 0
+                                         :svdFile target-chip-svd-path
+                                         :rttEnabled t
+                                         :rttChannelFormats [(:channelNumber 0 :dataFormat "String" :showTimestamps t)])]
+                          :flashingConfig (:flashingEnabled t)
+                          :type "probe-rs-debug"
+                          :consoleLogLevel "Console"
+                          :type "probe-rs-debug"
+                          :request "launch"))
 #+end_src
 
 * Looks
