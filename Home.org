@@ -384,6 +384,26 @@ The following configuration can be used to run an entire file of [[Https://jestj
 ** Embedded jlink debugging with cortex-debug
 [[https://github.com/svaante/dape-cortex-debug]]
 
+** Embedded Rust debugging with probe.rs
+
+(contributed by @johnhamelink)
+
+#+begin_src emacs-lisp
+(add-to-list 'dape-configs
+               '(probe-rs modes (rust-mode)
+                          command "probe-rs"
+                          command-args ("dap-server" "--port" ":autoport")
+                          host "localhost"
+                          port :autoport
+                          :chip "STM32WB55RG"
+                          ;; Providing the CMSIS SVD of the target CPU creates a "Peripherals" tab.
+                          :coreConfigs [(:programBinary target-binary-path :coreIndex 0 :svdFile svd-path)]
+                          :type "probe-rs-debug"
+                          :consoleLogLevel "Console"
+                          :type "probe-rs-debug"
+                          :request "launch"))
+#+end_src
+
 * Looks
 Shrink fonts in info buffer to be able to fit more debug info per window.
 #+begin_src emacs-lisp
