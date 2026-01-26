@@ -384,24 +384,49 @@ The following configuration can be used to run an entire file of [[Https://jestj
 ** Embedded jlink debugging with cortex-debug
 [[https://github.com/svaante/dape-cortex-debug]]
 
-** Embedded Rust debugging with probe.rs
+** Embedded Rust debugging with probe-rs
 
 (contributed by @johnhamelink)
 
 #+begin_src emacs-lisp
-(add-to-list 'dape-configs
+  (add-to-list 'dape-configs
                '(probe-rs modes (rust-mode)
                           command "probe-rs"
                           command-args ("dap-server" "--port" ":autoport")
                           host "localhost"
                           port :autoport
                           :chip "STM32WB55RG"
-                          ;; Providing the CMSIS SVD of the target CPU creates a "Peripherals" tab.
-                          :coreConfigs [(:programBinary target-binary-path :coreIndex 0 :svdFile svd-path)]
+                          :coreConfigs [(:programBinary target-binary-path
+                                         ;; The CPU we wish to attach to
+                                         :coreIndex 0
+                                         ;; Enables the "peripherals" info section
+                                         :svdFile svd-path
+                                         ;; Enables RTT messages
+                                         :rttEnabled t
+                                         ;; You can set multiple channels with different data formats
+                                         ;; see https://probe.rs/docs/tools/debugger/#configuring-rtt-to-transfer-data
+                                         :rttChannelFormats [(:channelNumber 0 :dataFormat "String" :showTimestamps t)])]
                           :type "probe-rs-debug"
+                          ;; Set to Info or Debug for more verbose event info in the REPL
                           :consoleLogLevel "Console"
                           :type "probe-rs-debug"
                           :request "launch"))
+
+  (cl-defmethod dape-handle-event (conn (_event (eql probe-rs-rtt-data)) body)
+    "When Probe.rs sends RTT messages, insert them into the REPL.
+CONN is the dape-connection.
+BODY is the contents of the event."
+    
+    (let ((data (plist-get body :data)))
+      (dape--repl-insert (format "%s\n" data))))
+
+  (cl-defmethod dape-handle-event (conn (_event (eql probe-rs-rtt-channel-config)) body)
+    "When Probe.rs sends channel config info, send a request to let it know the 'terminal window' is open.
+CONN is the dape-connection.
+BODY is the contents of the event."
+    
+    (dape-request conn "rttWindowOpened"
+                  '((channelNumber . 0)(windowIsOpen . t)))))
 #+end_src
 
 * Looks
